@@ -9,6 +9,9 @@ public class CustomActivity extends Activity {
  WebView web;
  public void onCreate(Bundle b){super.onCreate(b);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.addJavascriptInterface(new Bridge(),"T5Native");setContentView(web);web.loadUrl("file:///android_asset/index.html");}
  class Bridge {
+ @JavascriptInterface public String getRenderer(){int r=T5Settings.load(CustomActivity.this).renderer;return r==2?"vulkan":r==1?"gles":"dxvk";}
+ @JavascriptInterface public boolean setRenderer(String value,boolean low){T5Settings c=T5Settings.load(CustomActivity.this);if("vulkan".equals(value))c.renderer=2;else if("gles".equals(value))c.renderer=1;else if("dxvk".equals(value))c.renderer=0;else return false;if(low){c.quality=3;c.effects=2;c.vsync=false;}c.save(CustomActivity.this);return true;}
+
  @JavascriptInterface public String getRenderResolution(){
   T5Settings cfg=T5Settings.load(CustomActivity.this);
   int h=cfg.renderHeight;
