@@ -15,6 +15,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare launcher icon
+        run: |
+          mkdir -p app/src/main/res/drawable
+          base64 --decode assets/icon.png.b64 > app/src/main/res/drawable/icon.png
+          file app/src/main/res/drawable/icon.png
       - run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
