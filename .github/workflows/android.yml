@@ -38,8 +38,10 @@ jobs:
           src=Path('app/src/main')
           java=root/'java/com/joolace/t5jool'
           shutil.copy2(src/'java/com/joolace/t5jool/CustomActivity.java',java/'CustomActivity.java')
+          shutil.copy2(src/'java/com/joolace/t5jool/PerfOverlay.java',java/'PerfOverlay.java')
           (root/'assets').mkdir(exist_ok=True)
-          shutil.copy2(src/'assets/index.html',root/'assets/index.html')\n          if (src/'assets/settings.html').exists(): shutil.copy2(src/'assets/settings.html',root/'assets/settings.html')
+          shutil.copy2(src/'assets/index.html',root/'assets/index.html')
+          if (src/'assets/settings.html').exists(): shutil.copy2(src/'assets/settings.html',root/'assets/settings.html')
           gradle=Path('upstream/android/app/build.gradle')
           g=gradle.read_text()
           g=g.replace("applicationId 'com.joolace.t5jool'","applicationId 'com.t5recomp'")
@@ -52,8 +54,13 @@ jobs:
           ns="{http://schemas.android.com/apk/res/android}"
           app=ET.fromstring(m).find("application")
           launchers=[v.get(ns+"name") for v in app.findall("activity") if any(x.get(ns+"name")=="android.intent.action.MAIN" for x in v.findall("intent-filter/action"))]
-          assert launchers==[".CustomActivity"], launchers
-          m=m.replace('<activity\n            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity\n            android:name=".LauncherActivity"')
+          # Validate after adding the custom activity below.
+          m=m.replace('<activity
+            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity
+            android:name=".LauncherActivity"')
+          app=ET.fromstring(m).find('application')
+          launchers=[v.get(ns+'name') for v in app.findall('activity') if any(x.get(ns+'name')=='android.intent.action.MAIN' for x in v.findall('intent-filter/action'))]
+          assert launchers==['.CustomActivity'], launchers
           manifest.write_text(m)
           launcher=java/'LauncherActivity.java'
           j=launcher.read_text()
@@ -62,7 +69,13 @@ jobs:
           bridge="""    @Override protected void onPostResume() {
               super.onPostResume();
               android.content.Intent intent = getIntent();
-              if (intent.getBooleanExtra("t5_choose_files", false)) {\n                  intent.removeExtra("t5_choose_files");\n                  showSettings();\n                  pickFolder();\n                  return;\n              }\n              String mode = intent.getStringExtra("t5_custom_mode");
+              if (intent.getBooleanExtra("t5_choose_files", false)) {
+                  intent.removeExtra("t5_choose_files");
+                  showSettings();
+                  pickFolder();
+                  return;
+              }
+              String mode = intent.getStringExtra("t5_custom_mode");
               if (mode == null) return;
               String map = intent.getStringExtra("t5_custom_map");
               intent.removeExtra("t5_custom_mode");
@@ -78,6 +91,12 @@ jobs:
           """
           j=j.replace(marker,bridge+marker)
           launcher.write_text(j)
+          game=java/'GameActivity.java'
+          g=game.read_text()
+          marker='        super.onCreate(savedInstanceState);'
+          assert g.count(marker)==1
+          g=g.replace(marker,marker+'\n        if (getSharedPreferences("t5_ui",0).getBoolean("fps",true)) new PerfOverlay(this);')
+          game.write_text(g)
           PY
       - name: Build T5Recomp with native engine
         working-directory: upstream
