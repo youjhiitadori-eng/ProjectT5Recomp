@@ -6,6 +6,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     timeout-minutes: 350
     env:
       T5_DEPS: ${{ github.workspace }}/t5-deps
@@ -108,3 +111,17 @@ jobs:
           name: T5Recomp-debug
           path: upstream/out/T5Recomp.apk
           if-no-files-found: error
+      - name: Report failed build to ProjectT5Recomp Issues
+        if: ${{ failure() }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const marker = '<!-- t5-build-failure -->';
+            const title = '[BUILD] T5Recomp Android workflow failed';
+            const run = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const body = marker + '\nBuild failed. Inspect the Actions run for the failing step.\n\n- Run: ' + run + '\n- Commit: ' + context.sha + '\n- Attempt: ' + context.runAttempt + '\n\nDo not paste credentials, game files, or private paths into this issue.';
+            const issues = await github.paginate(github.rest.issues.listForRepo,{owner,repo,state:'open',per_page:100});
+            const existing = issues.find(i => !i.pull_request && i.body && i.body.includes(marker));
+            if(existing) await github.rest.issues.createComment({owner,repo,issue_number:existing.number,body:'Another failed run: ' + run + ' (attempt ' + context.runAttempt + ')'});
+            else await github.rest.issues.create({owner,repo,title,body});
