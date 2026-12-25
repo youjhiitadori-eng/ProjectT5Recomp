@@ -1,0 +1,41 @@
+name: T5Recomp bug / crash
+description: Report a game crash, renderer problem, or launcher error
+title: "[BUG] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Problem area
+      options:
+        - Launcher
+        - Game files
+        - Loading or zone conversion
+        - Campaign
+        - Multiplayer
+        - Zombies
+        - DXVK
+        - Vulkan Native
+        - OpenGL ES
+        - Controls
+        - Audio
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened and how to reproduce
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / Android version
+  - type: input
+    id: build
+    attributes:
+      label: APK version or commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized crash log (no credentials, personal paths, or game files)
