@@ -39,14 +39,14 @@ jobs:
           java=root/'java/com/joolace/t5jool'
           shutil.copy2(src/'java/com/joolace/t5jool/CustomActivity.java',java/'CustomActivity.java')
           (root/'assets').mkdir(exist_ok=True)
-          shutil.copy2(src/'assets/index.html',root/'assets/index.html')
+          shutil.copy2(src/'assets/index.html',root/'assets/index.html')\n          if (src/'assets/settings.html').exists(): shutil.copy2(src/'assets/settings.html',root/'assets/settings.html')
           gradle=Path('upstream/android/app/build.gradle')
           g=gradle.read_text()
           g=g.replace("applicationId 'com.joolace.t5jool'","applicationId 'com.t5recomp'")
           gradle.write_text(g)
           manifest=root/'AndroidManifest.xml'
           m=manifest.read_text()
-          m=m.replace('android:label="T5Jool"','android:label="T5Recomp"')
+          m=m.replace('android:label="T5Jool"','android:label="ProjectT5Recomp"')
           m=m.replace('<action android:name="android.intent.action.MAIN" />','<action android:name="com.t5recomp.ENGINE_SETUP" />')
           import xml.etree.ElementTree as ET
           ns="{http://schemas.android.com/apk/res/android}"
@@ -62,7 +62,7 @@ jobs:
           bridge="""    @Override protected void onPostResume() {
               super.onPostResume();
               android.content.Intent intent = getIntent();
-              String mode = intent.getStringExtra("t5_custom_mode");
+              if (intent.getBooleanExtra("t5_choose_files", false)) {\n                  intent.removeExtra("t5_choose_files");\n                  showSettings();\n                  pickFolder();\n                  return;\n              }\n              String mode = intent.getStringExtra("t5_custom_mode");
               if (mode == null) return;
               String map = intent.getStringExtra("t5_custom_map");
               intent.removeExtra("t5_custom_mode");
