@@ -58,9 +58,7 @@ jobs:
           app=ET.fromstring(m).find("application")
           launchers=[v.get(ns+"name") for v in app.findall("activity") if any(x.get(ns+"name")=="android.intent.action.MAIN" for x in v.findall("intent-filter/action"))]
           # Validate after adding the custom activity below.
-          m=m.replace('<activity
-            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity
-            android:name=".LauncherActivity"')
+          m=m.replace('<activity\n            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity\n            android:name=".LauncherActivity"')
           app=ET.fromstring(m).find('application')
           launchers=[v.get(ns+'name') for v in app.findall('activity') if any(x.get(ns+'name')=='android.intent.action.MAIN' for x in v.findall('intent-filter/action'))]
           assert launchers==['.CustomActivity'], launchers
