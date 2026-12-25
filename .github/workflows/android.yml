@@ -47,8 +47,13 @@ jobs:
           manifest=root/'AndroidManifest.xml'
           m=manifest.read_text()
           m=m.replace('android:label="T5Jool"','android:label="T5Recomp"')
-          m=m.replace('<activity\n            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity\n            android:name=".LauncherActivity"')
           m=m.replace('<action android:name="android.intent.action.MAIN" />','<action android:name="com.t5recomp.ENGINE_SETUP" />')
+          import xml.etree.ElementTree as ET
+          ns="{http://schemas.android.com/apk/res/android}"
+          app=ET.fromstring(m).find("application")
+          launchers=[v.get(ns+"name") for v in app.findall("activity") if any(x.get(ns+"name")=="android.intent.action.MAIN" for x in v.findall("intent-filter/action"))]
+          assert launchers==[".CustomActivity"], launchers
+          m=m.replace('<activity\n            android:name=".LauncherActivity"','<activity android:name=".CustomActivity" android:exported="true" android:screenOrientation="sensorLandscape"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n        <activity\n            android:name=".LauncherActivity"')
           manifest.write_text(m)
           launcher=java/'LauncherActivity.java'
           j=launcher.read_text()
