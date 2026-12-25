@@ -26,3 +26,38 @@ jobs:
           name: T5Recomp-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+  upstream-engine:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      T5_DEPS: ${{ github.workspace }}/t5-deps
+      ANDROID_HOME: ${{ github.workspace }}/t5-deps/sdk
+      T5_NO_LSFG: '1'
+    steps:
+      - name: Checkout T5Jool engine
+        uses: actions/checkout@v4
+        with:
+          repository: Joolace/T5-Jool---Black-Ops-Recomp
+          ref: alpha-v0.23
+          submodules: recursive
+          path: upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build pkg-config glslang-tools
+      - name: Prepare Android dependencies
+        working-directory: upstream
+        run: bash tools/android/setup.sh
+      - name: Build generic ARM64 engine and APK
+        working-directory: upstream
+        run: T5_ARMV80=1 bash tools/t5/build_android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: T5Jool-upstream-arm64
+          path: upstream/out/*.apk
+          if-no-files-found: error
